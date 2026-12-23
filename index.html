@@ -935,11 +935,11 @@ function view(l){
   /* names reused across sections */
   const N={
     el1:nm('Overlap Trains','Tàu chồng nhau'),el2:nm('Dual-Head Train','Tàu hai đầu'),el3:nm('Linked Trains','Tàu liên kết'),
-    bo1:'Remove',bo2:'Eraser',bo3:'Highlight'
+    bo1:'Remove',bo2:'Shuffle',bo3:'Highlight'
   };
   const P={ /* plain names for running text and tables */
     el1:t('Overlap Trains','Tàu chồng nhau'),el2:t('Dual-Head Train','Tàu hai đầu'),el3:t('Linked Trains','Tàu liên kết'),
-    bo1:'Remove',bo2:'Eraser',bo3:'Highlight'
+    bo1:'Remove',bo2:'Shuffle',bo3:'Highlight'
   };
   const withEl=t('With elements','Khi gặp yếu tố đặc biệt');
   /* open questions from Train_GDD.md stay open: they are marked, not answered */
@@ -982,7 +982,7 @@ function view(l){
         [nm('Capacity','Sức chứa'),t('Passengers a train must carry. Shown as a counter on the head.','Số hành khách tàu phải chở. Hiện bằng bộ đếm trên đầu tàu.')],
         [nm('Life','Mạng'),t('Limits how often the player can fail and replay (max 5, refills over time).','Giới hạn số lần thua và chơi lại (tối đa 5, tự hồi theo thời gian).')],
         [nm('Element','Yếu tố đặc biệt'),t(`A special train type unlocked at a later level (${P.el1}, ${P.el2}, ${P.el3}).`,`Loại tàu đặc biệt mở ở màn sau (${P.el1}, ${P.el2}, ${P.el3}).`)],
-        ['Booster',t('A consumable helper item (Remove, Eraser, Highlight).','Vật phẩm hỗ trợ dùng một lần (Remove, Eraser, Highlight).')]
+        ['Booster',t('A consumable helper item (Remove, Shuffle, Highlight).','Vật phẩm hỗ trợ dùng một lần (Remove, Shuffle, Highlight).')]
       ],'compact'));
 
   B['main-game-mechanics']=
@@ -1259,8 +1259,9 @@ function view(l){
   B['booster-mechanics']=
     ent(N.bo1,ul([
       t(`The game picks a random train that can currently be removed and removes it for the player.`,`Trò chơi chọn ngẫu nhiên một tàu đang lấy ra được và lấy nó ra giúp người chơi.`),
-      t(`The chosen train exits in its direction, the same as a normally tapped train.`,`Tàu được chọn đi ra theo hướng của nó, giống như khi người chơi chạm vào.`),
-      asm+t(`the removed train goes onto the rail like a tapped train, so it needs a free slot.`,`tàu được lấy ra cũng lên đường ray như khi chạm, nên cần một slot trống.`),
+      t(`It also removes passengers of the train’s color, as many as its capacity, so the train leaves already full.`,`Đồng thời lấy luôn số hành khách cùng màu bằng sức chứa của tàu, coi như tàu đã được lấp đầy.`),
+      t(`The train does not go onto the rail and does not use a slot.`,`Tàu không lên đường ray và không chiếm slot.`),
+      asm+t(`passengers closest to the front go first (bottom row left to right, then the row above).`,`hành khách gần đầu hàng nhất được lấy trước (hàng dưới cùng từ trái sang phải, rồi tới hàng trên).`),
       withEl+':'+ul([
         t(`${P.el3}: a candidate only when both are free, and both exit.`,`${P.el3}: chỉ được chọn khi cả hai đều tự do, và cả hai cùng đi ra.`),
         t(`${P.el2}: a candidate only when both heads are free.`,`${P.el2}: chỉ được chọn khi cả hai đầu đều tự do.`),
@@ -1268,18 +1269,19 @@ function view(l){
       ])
     ]),unlockB(3),demo('removeB'))+
     ent(N.bo2,ul([
-      t(`The player selects any train and it is removed from the board.`,`Người chơi chọn bất kỳ tàu nào và tàu đó bị lấy khỏi bàn chơi.`),
-      t(`The train disappears immediately in place. It does not move out of the board.`,`Tàu biến mất ngay tại chỗ, không chạy ra khỏi bàn chơi.`),
-      asm+t(`the erased train still goes onto the rail and needs a free slot, so its passengers can be picked up.`,`tàu bị xóa vẫn lên đường ray và cần một slot trống, để hành khách của nó vẫn được đón.`),
-      t(`How Eraser treats elements is not in the GDD yet: TBD.`,`Eraser xử lý các yếu tố đặc biệt thế nào thì GDD chưa nói: TBD.`)
-    ]),unlockB(5),demo('erase'))+
+      t(`Replaces Eraser.`,`Thay cho Eraser.`),
+      t(`The game reads the passengers waiting in line from the bottom row up and takes at most 3 colors.`,`Trò chơi đọc hành khách đang xếp hàng từ hàng dưới cùng lên và lấy tối đa 3 màu.`),
+      t(`Trains that can be removed now change their color and slot count (capacity) to those colors.`,`Các tàu đang gỡ được đổi màu và số slot (sức chứa) sang các màu đó.`),
+      asm+t(`color and capacity are swapped with blocked trains of the target colors, so for each color the passengers still match the trains. A free train that already has one of the colors keeps it.`,`màu và sức chứa được đổi chéo với các tàu bị chặn mang màu cần lấy, nên với mỗi màu số hành khách vẫn khớp với tàu. Tàu tự do đã có sẵn một trong các màu đó thì giữ nguyên.`),
+      t(`How Shuffle treats elements is not in the GDD yet: TBD.`,`Shuffle xử lý các yếu tố đặc biệt thế nào thì GDD chưa nói: TBD.`)
+    ]),unlockB(5))+
     ent(N.bo3,ul([
-      t(`The game draws a straight line from the head of every train on the board, in that train’s direction.`,`Trò chơi vẽ một đường thẳng từ đầu của mọi tàu trên bàn chơi, theo hướng của tàu đó.`),
-      t(`Each line uses the same color as its train.`,`Mỗi đường cùng màu với tàu của nó.`),
-      t(`A ${P.el2} gets a line from both heads.`,`${P.el2} có đường kẻ từ cả hai đầu.`),
-      t(`A line disappears only when its train is removed from the board.`,`Đường kẻ chỉ mất khi tàu của nó đã rời bàn chơi.`),
-      t(`The effect lasts for 10 moves or until the level ends.`,`Hiệu ứng kéo dài 10 lượt đi hoặc tới khi hết màn.`)
-    ]),unlockB(7),demo('highlight'));
+      t(`New logic: a remove booster for the rail.`,`Logic mới: booster gỡ tàu trên đường ray.`),
+      t(`Takes at most 3 trains on the rail with the most seats left (highest counters).`,`Lấy tối đa 3 tàu trên đường ray còn nhiều slot trống nhất (bộ đếm cao nhất).`),
+      t(`Each one leaves the rail together with passengers of its color, as many as its counter.`,`Mỗi tàu rời đường ray cùng với số hành khách cùng màu bằng bộ đếm của nó.`),
+      t(`Their rail slots free up at once.`,`Slot của các tàu đó trống ngay.`),
+      t(`The name “Highlight” no longer fits the effect. New name: TBD.`,`Tên “Highlight” không còn khớp với tác dụng. Tên mới: TBD.`)
+    ]),unlockB(7));
 
   /* ===== 2. FTUE & tutorial ===== */
   B['ftue--tutorial']=`<p class="sec-intro">${t(
@@ -1338,8 +1340,8 @@ function view(l){
     [t('Booster','Booster'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn'),t('Free boosters','Số lượt tặng')],
     [
       [N.bo1,popup('Remove a random train.','Lấy ra một tàu ngẫu nhiên.'),lvl(3),lvl(3)],
-      [N.bo2,popup('Choose and delete<br>any train of your choice.','Chọn và xóa<br>bất kỳ tàu nào bạn muốn.'),lvl(5),lvl(3)],
-      [N.bo3,popup('Reveals every train’s path.','Hiện đường ra của mọi tàu.'),lvl(7),lvl(3)]
+      [N.bo2,tbd,lvl(5),lvl(3)],
+      [N.bo3,tbd,lvl(7),lvl(3)]
     ]);
 
   /* PER GAME: every element and booster with its unlock level, sorted by level */
@@ -1392,8 +1394,8 @@ function view(l){
 
   B['booster-object-concept']=
     ent(N.bo1,params([[an,t('The chosen train exits in its direction, like a tapped train.','Tàu được chọn đi ra theo hướng của nó, như khi được chạm.')]]))+
-    ent(N.bo2,params([[an,t('The chosen train disappears in place.','Tàu được chọn biến mất tại chỗ.')]]))+
-    ent(N.bo3,params([[an,t('A straight line in the train’s color from every head.','Một đường thẳng cùng màu tàu từ mỗi đầu tàu.')]]));
+    ent(N.bo2,params([[an,t('The free trains change color. Look TBD.','Các tàu tự do đổi màu. Hình ảnh: TBD.')]]))+
+    ent(N.bo3,params([[an,t('Up to 3 rail trains leave with their passengers. Look TBD.','Tối đa 3 tàu trên ray rời đi cùng hành khách. Hình ảnh: TBD.')]]));
 
   /* ===== 4. SFX & haptics ===== */
   /* FIXED: the UI rows are the same in every project. PER GAME: replace the core, element and booster rows.
@@ -1671,6 +1673,11 @@ function view(l){
         t(`Rail slots (5) replace the progress bar. Rail full shows “Railway is full!”. Railway stuck is a new lose condition.`,`Slot đường ray (5) thay cho thanh tiến độ. Ray đầy hiện “Railway is full!”. Kẹt đường ray là điều kiện thua mới.`),
         t(`Train capacity counter, new terms, new objects (3.2), new SFX rows and <code>rail_slot_count</code> in remote config.`,`Bộ đếm sức chứa trên tàu, thuật ngữ mới, đối tượng mới (3.2), dòng SFX mới và <code>rail_slot_count</code> trong cấu hình từ xa.`),
         t(`Levels 1–10 redesigned: lower boards, more trains facing out. Level 1 FTUE now has a red and a blue train (2.2).`,`Thiết kế lại màn 1–10: bàn chơi thấp hơn, nhiều tàu hướng ra ngoài. FTUE màn 1 giờ có tàu đỏ và tàu xanh dương (2.2).`)
+      ]))+
+      ent(t('Boosters','Booster'),ul([
+        t(`Remove also removes passengers of the train’s color to fill it; the train does not use a rail slot.`,`Remove lấy luôn hành khách cùng màu để lấp đầy tàu; tàu không chiếm slot đường ray.`),
+        t(`Eraser becomes Shuffle: free trains take color and capacity from up to 3 colors at the front of the queue.`,`Eraser đổi thành Shuffle: tàu tự do nhận màu và sức chứa theo tối đa 3 màu ở đầu hàng chờ.`),
+        t(`Highlight now removes up to 3 rail trains with the most seats left, with their passengers. Popup texts and the new name: TBD.`,`Highlight giờ gỡ tối đa 3 tàu trên ray còn nhiều slot trống nhất, kèm hành khách. Nội dung popup và tên mới: TBD.`)
       ])))+
     day('2026-11-02',
       ent(t('First-time losing and Eraser','Thua lần đầu và Eraser'),ul([
@@ -1751,7 +1758,7 @@ function view(l){
     ['B',t('Board','Bàn chơi'),t('Interlocked trains. Each head points the way its train exits.','Các tàu đan vào nhau. Đầu tàu chỉ hướng tàu đi ra.')],
     ['C',t('Free train','Tàu tự do'),t('Nothing blocks the path from its head to the edge. Tap it and it leaves.','Đường từ đầu tàu tới mép bàn chơi không bị chặn. Chạm vào là tàu đi ra.')],
     ['D',t('Blocked train','Tàu bị chặn'),t('Another train’s body crosses its path. Tapping it costs a ticket.','Thân tàu khác cắt ngang đường ra. Chạm vào sẽ mất một ticket.')],
-    ['E',t('Booster bar','Thanh booster'),t('Remove, Eraser and Highlight, unlocked at levels 3, 5 and 7.','Remove, Eraser và Highlight, mở ở màn 3, 5 và 7.')]
+    ['E',t('Booster bar','Thanh booster'),t('Remove, Shuffle and Highlight, unlocked at levels 3, 5 and 7.','Remove, Shuffle và Highlight, mở ở màn 3, 5 và 7.')]
   ];
   const hero=`<div class="hero" id="top" data-sec="top" data-spy="top">
     <div>
