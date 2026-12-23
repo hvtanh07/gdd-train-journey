@@ -953,10 +953,16 @@ function view(l){
     ent(t('How it plays','Cách chơi'),ul([
       t(`Each level is a board of interlocked trains.`,`Mỗi màn là một bàn chơi gồm nhiều đoàn tàu đan vào nhau.`),
       t(`The player finds the trains that are not blocked and removes them one at a time, until the board is empty.`,
-        `Người chơi tìm các tàu không bị chặn và lấy từng tàu ra khỏi bàn chơi, tới khi bàn chơi trống.`)
+        `Người chơi tìm các tàu không bị chặn và lấy từng tàu ra khỏi bàn chơi, tới khi bàn chơi trống.`),
+      t(`Above the board is a passenger canvas, and between them a rail. Each removed train goes onto the rail and picks up passengers of its own color.`,
+        `Phía trên bàn chơi là khu hành khách, giữa hai khu là đường ray. Mỗi tàu lấy ra sẽ chạy lên đường ray và đón hành khách cùng màu.`),
+      t(`The rail holds 5 trains at once. The player reads the passenger colors to choose which train to send next.`,
+        `Đường ray chứa tối đa 5 tàu cùng lúc. Người chơi nhìn màu hành khách để chọn tàu gửi đi tiếp theo.`)
     ]))+
     ent(t('Win and lose','Thắng và thua'),params([
-      [t('Win','Thắng'),t(`All trains have been removed from the level.`,`Đã lấy hết tàu ra khỏi màn.`)],
+      [t('Win','Thắng'),t(`All trains have been removed from the board, every passenger has boarded and the rail is empty.`,`Đã lấy hết tàu ra khỏi bàn chơi, mọi hành khách đã lên tàu và đường ray trống.`)],
+      [t('Railway stuck','Kẹt đường ray'),t(`All 5 rail slots are taken and no train on the rail can pick up any passenger in the front row. The level is lost.`,
+                          `Cả 5 slot trên đường ray đã đầy và không tàu nào trên ray đón được hành khách ở hàng đầu. Thua màn.`)+`<br>`+asm+t(`the revive offer works the same as for tickets: TBD.`,`hồi sinh khi kẹt ray có giống khi hết ticket không: TBD.`)],
       [t('Lose','Thua'),t(`The player has used up all 3 tickets. The revive is offered first. If the player declines it, the level is lost.`,
                           `Người chơi đã dùng hết 3 ticket. Trò chơi mời hồi sinh trước. Nếu người chơi từ chối thì thua màn.`)]
     ]))+
@@ -969,6 +975,11 @@ function view(l){
         [nm('Free','Tự do'),t('A train whose exit path is not blocked. It can be removed.','Tàu có đường ra không bị chặn. Lấy ra được.')],
         [nm('Blocked','Bị chặn'),t('A train whose exit path is crossed by another train’s body.','Tàu có đường ra bị thân của tàu khác cắt ngang.')],
         ['Ticket',t('Per-level allowance for wrong taps (3 per level).','Số lần chạm sai được phép trong một màn (3 mỗi màn).')],
+        [nm('Passenger','Hành khách'),t('A colored figure in the passenger canvas. It boards a train of the same color.','Hình người có màu trong khu hành khách. Lên tàu cùng màu.')],
+        [nm('Passenger canvas','Khu hành khách'),t('The grid of passengers above the rail. Each column is a queue; the bottom row is the front.','Lưới hành khách phía trên đường ray. Mỗi cột là một hàng chờ; hàng dưới cùng là đầu hàng.')],
+        [nm('Rail','Đường ray'),t('The track between the passenger canvas and the board. Removed trains run on it.','Đường ray giữa khu hành khách và bàn chơi. Tàu đã lấy ra chạy trên đó.')],
+        [nm('Rail slot','Slot đường ray'),t('One place for a train on the rail (5 per level).','Một chỗ cho tàu trên đường ray (5 mỗi màn).')],
+        [nm('Capacity','Sức chứa'),t('Passengers a train must carry. Shown as a counter on the head.','Số hành khách tàu phải chở. Hiện bằng bộ đếm trên đầu tàu.')],
         [nm('Life','Mạng'),t('Limits how often the player can fail and replay (max 5, refills over time).','Giới hạn số lần thua và chơi lại (tối đa 5, tự hồi theo thời gian).')],
         [nm('Element','Yếu tố đặc biệt'),t(`A special train type unlocked at a later level (${P.el1}, ${P.el2}, ${P.el3}).`,`Loại tàu đặc biệt mở ở màn sau (${P.el1}, ${P.el2}, ${P.el3}).`)],
         ['Booster',t('A consumable helper item (Remove, Eraser, Highlight).','Vật phẩm hỗ trợ dùng một lần (Remove, Eraser, Highlight).')]
@@ -984,7 +995,9 @@ function view(l){
     ]))+
     ent(t('Tapping a train','Chạm vào tàu'),`<p>${t('On tap, the game first checks whether the train is blocked:','Khi người chơi chạm, trò chơi kiểm tra trước xem tàu có bị chặn không:')}</p>`+
       table(t('Tap result','Kết quả khi chạm'),[t('Check result','Kết quả kiểm tra'),t('What happens','Chuyện gì xảy ra')],[
-        [nm('Free','Tự do'),t('The train exits by moving in its direction. The body follows the path of the head.','Tàu đi ra theo hướng của nó. Thân tàu đi theo đường của đầu tàu.')],
+        [nm('Free','Tự do'),t('The train exits by moving in its direction. The body follows the path of the head. At the same time it takes a slot on the rail (see Rail below).','Tàu đi ra theo hướng của nó. Thân tàu đi theo đường của đầu tàu. Cùng lúc đó tàu chiếm một slot trên đường ray (xem Đường ray bên dưới).')],
+        [t('Rail full (5/5)','Ray đầy (5/5)'),t('An angry emoji and the popup “Railway is full!” show. The train stays on the board.','Hiện emoji giận dữ và popup “Railway is full!”. Tàu ở yên trên bàn chơi.')+
+          `<br>`+asm+t('no ticket is deducted.','không trừ ticket.')],
         [nm('Blocked','Bị chặn'),t('Wrong move: 1 ticket is deducted.','Chạm sai: trừ 1 ticket.')+
           `<br>`+asm+t('(from the SFX list) the train moves forward, hits the blocking train and returns to its place.','(suy ra từ danh sách SFX) tàu chạy tới, đụng tàu đang chặn rồi quay về chỗ cũ.')]
       ],'compact')+
@@ -994,6 +1007,39 @@ function view(l){
         t(`Two trains moving at the same time can clip through each other where their paths cross.`,
           `Hai tàu cùng di chuyển có thể đi xuyên qua nhau ở chỗ đường đi cắt nhau.`)
       ]))+
+    ent(nm('Capacity counter','Bộ đếm sức chứa'),ul([
+      t(`Every train shows a counter on its head: how many passengers it still has to carry.`,`Mỗi tàu có bộ đếm trên đầu tàu: số hành khách tàu còn phải chở.`),
+      asm+t(`by default, capacity = the number of cars of the train. The level data can override it per train (<code>capacity</code>).`,`mặc định sức chứa = số toa của tàu. Dữ liệu màn có thể đặt riêng cho từng tàu (<code>capacity</code>).`),
+      t(`For each color, the passengers in the canvas equal the total capacity of the trains of that color.`,`Với mỗi màu, số hành khách trong khu hành khách bằng tổng sức chứa của các tàu màu đó.`)
+    ]))+
+    ent(nm('Passenger canvas','Khu hành khách'),ul([
+      t(`A grid of colored passengers above the rail.`,`Lưới hành khách nhiều màu phía trên đường ray.`),
+      t(`Each column is a queue. Only the bottom passenger of a column (the front row) can board.`,`Mỗi cột là một hàng chờ. Chỉ hành khách dưới cùng của cột (hàng đầu) được lên tàu.`),
+      t(`When the bottom passenger boards, the rest of the column moves down one step.`,`Khi hành khách dưới cùng lên tàu, phần còn lại của cột dịch xuống một ô.`)
+    ]))+
+    ent(nm('Rail and pickup','Đường ray và đón khách'),ul([
+      t(`A removed train enters the rail as a short token: its head + 2 cars, in the train’s color, with the counter on the head.`,`Tàu đã lấy ra vào đường ray dưới dạng rút gọn: đầu tàu + 2 toa, cùng màu tàu, bộ đếm nằm trên đầu tàu.`),
+      t(`Trains on the rail run left to right under the passenger canvas.`,`Tàu trên đường ray chạy từ trái sang phải bên dưới khu hành khách.`),
+      t(`Passing under a column, the train takes the front passengers of its color, one after another, while its counter is above 0.`,`Đi ngang dưới một cột, tàu hút lần lượt các hành khách ở đầu hàng cùng màu, khi bộ đếm còn lớn hơn 0.`),
+      t(`Each passenger that boards lowers the counter by 1.`,`Mỗi hành khách lên tàu làm bộ đếm giảm 1.`),
+      t(`A full train (counter 0) turns into the exit branch at the right end and leaves the screen.`,`Tàu đã đầy (bộ đếm về 0) rẽ vào lối ra ở đầu bên phải và rời khỏi màn hình.`),
+      asm+t(`a train that is not full loops back to the left side of the rail and keeps sweeping until it is full.`,`tàu chưa đầy chạy vòng lại đầu trái đường ray và tiếp tục quét tới khi đầy.`)
+    ]))+
+    ent(nm('Rail slots','Slot đường ray'),ul([
+      t(`The rail has 5 slots, shown under the rail as 5 train-head silhouettes. They replace the old progress bar.`,`Đường ray có 5 slot, hiện dưới đường ray bằng 5 hình bóng đầu tàu. Thay cho thanh tiến độ cũ.`),
+      t(`A train entering the rail fills one silhouette with a head icon in that train’s color.`,`Tàu vào đường ray làm một hình bóng được tô bằng biểu tượng đầu tàu cùng màu tàu.`),
+      t(`A train leaving the rail empties its icon, which turns back into a silhouette.`,`Tàu rời đường ray thì biểu tượng biến mất, trở lại hình bóng.`),
+      t(`Tapping a train while all slots are full shows an angry emoji, then the popup “Railway is full!”.`,`Chạm tàu khi slot đã đầy: hiện emoji giận dữ rồi popup “Railway is full!”.`)
+    ]))+
+    ent(nm('Railway stuck','Kẹt đường ray'),ul([
+      t(`All slots are full (5/5) and no train on the rail can take any front passenger: the game is stuck and the level is lost.`,`Slot đã đầy (5/5) và không tàu nào trên ray đón được hành khách ở hàng đầu: game bị kẹt, thua màn.`),
+      t(`Not stuck while a full train is still on its way out, because its slot will free.`,`Chưa tính là kẹt khi còn tàu đầy đang trên đường ra, vì slot của nó sắp trống.`)
+    ]))+
+    ent(t('Level layout','Bố cục màn'),ul([
+      t(`Boards are lower than they are wide (7–9 columns, 5–7 rows) to leave room for the passenger canvas and the rail.`,`Bàn chơi thấp hơn chiều ngang (7–9 cột, 5–7 hàng) để chừa chỗ cho khu hành khách và đường ray.`),
+      t(`More trains face outward and untangling is lighter. The puzzle is mostly about reading passenger colors and choosing which train to send.`,`Nhiều tàu hướng mũi ra ngoài hơn, phần gỡ rối dễ hơn. Trọng tâm giải đố là đọc màu hành khách để chọn tàu gửi đi.`),
+      t(`Levels 1 and 2 are simple so the player learns the rail. Levels 1–10 are in the sheet tab “Level Data New”.`,`Màn 1 và 2 đơn giản để người chơi hiểu đường ray. Màn 1–10 nằm ở tab “Level Data New” trong sheet.`)
+    ]))+
     ent('Ticket',ul([
       t(`Each level starts with 3 tickets.`,`Mỗi màn bắt đầu với 3 ticket.`),
       t(`Each wrong move (tapping a blocked train) deducts 1 ticket.`,`Mỗi lần chạm sai (chạm vào tàu bị chặn) trừ 1 ticket.`),
@@ -1214,6 +1260,7 @@ function view(l){
     ent(N.bo1,ul([
       t(`The game picks a random train that can currently be removed and removes it for the player.`,`Trò chơi chọn ngẫu nhiên một tàu đang lấy ra được và lấy nó ra giúp người chơi.`),
       t(`The chosen train exits in its direction, the same as a normally tapped train.`,`Tàu được chọn đi ra theo hướng của nó, giống như khi người chơi chạm vào.`),
+      asm+t(`the removed train goes onto the rail like a tapped train, so it needs a free slot.`,`tàu được lấy ra cũng lên đường ray như khi chạm, nên cần một slot trống.`),
       withEl+':'+ul([
         t(`${P.el3}: a candidate only when both are free, and both exit.`,`${P.el3}: chỉ được chọn khi cả hai đều tự do, và cả hai cùng đi ra.`),
         t(`${P.el2}: a candidate only when both heads are free.`,`${P.el2}: chỉ được chọn khi cả hai đầu đều tự do.`),
@@ -1223,6 +1270,7 @@ function view(l){
     ent(N.bo2,ul([
       t(`The player selects any train and it is removed from the board.`,`Người chơi chọn bất kỳ tàu nào và tàu đó bị lấy khỏi bàn chơi.`),
       t(`The train disappears immediately in place. It does not move out of the board.`,`Tàu biến mất ngay tại chỗ, không chạy ra khỏi bàn chơi.`),
+      asm+t(`the erased train still goes onto the rail and needs a free slot, so its passengers can be picked up.`,`tàu bị xóa vẫn lên đường ray và cần một slot trống, để hành khách của nó vẫn được đón.`),
       t(`How Eraser treats elements is not in the GDD yet: TBD.`,`Eraser xử lý các yếu tố đặc biệt thế nào thì GDD chưa nói: TBD.`)
     ]),unlockB(5),demo('erase'))+
     ent(N.bo3,ul([
@@ -1265,14 +1313,15 @@ function view(l){
       [t('Terms &amp; Conditions / Privacy Policy','Điều khoản / Chính sách quyền riêng tư'),lvl(1),
        t('The player accepts the terms and policy.','Người chơi đồng ý với điều khoản và chính sách.'),dash,dash,t('Yes','Có')],
       [t('Tap the red train','Chạm tàu đỏ'),lvl(1),t('The player taps the red train.','Người chơi chạm vào tàu đỏ.'),t('Red train','Tàu đỏ'),dash,dash],
+      [t('Watch the pickup','Xem tàu đón khách'),lvl(1),t('The red train picks up the red passengers in the front row.','Tàu đỏ đón các hành khách đỏ ở hàng đầu.'),t('Rail and front row','Đường ray và hàng đầu'),tbd,dash],
       [t('Tap the blue train','Chạm tàu xanh dương'),lvl(1),t('The player taps the blue train.','Người chơi chạm vào tàu xanh dương.'),t('Blue train','Tàu xanh dương'),dash,dash],
-      [t('Tap the green train','Chạm tàu xanh lá'),lvl(1),t('The player taps the green train.','Người chơi chạm vào tàu xanh lá.'),t('Green train','Tàu xanh lá'),dash,dash],
       [t('Complete level 1','Hoàn thành màn 1'),lvl(1),t('The win screen appears.','Màn hình thắng hiện ra.'),dash,dash,t('Yes','Có')],
       [t('Load level 2','Tải màn 2'),lvl(2),t('The game loads into level 2.','Trò chơi vào màn 2.'),dash,dash,dash],
       [t('Load level 18','Tải màn 18'),lvl(18),t('The game loads into level 18.','Trò chơi vào màn 18.'),dash,dash,dash],
       [t('Pinch and zoom','Phóng to thu nhỏ'),lvl(18),t('The player zooms in and out with 2 fingers.','Người chơi phóng to và thu nhỏ bằng 2 ngón tay.'),dash,
        popup('Use 2 fingers<br>to zoom in and out','Dùng 2 ngón tay<br>để phóng to và thu nhỏ'),dash]
     ],'wide steps-tbl')+
+    `<p class="note">${t(`Level 1 now has 2 trains (red, blue): red passengers in the front row, blue behind. Level 2 is the first level where the player picks a train by passenger color. Text boxes for the rail steps: TBD.`,`Màn 1 giờ có 2 tàu (đỏ, xanh dương): hành khách đỏ ở hàng đầu, xanh dương phía sau. Màn 2 là màn đầu tiên người chơi chọn tàu theo màu hành khách. Nội dung hộp thoại cho các bước đường ray: TBD.`)}</p>`+
     `<p class="note">${t(`Pinch and zoom is locked until level 18. Before that, the board cannot be zoomed.`,`Phóng to thu nhỏ bị khóa tới màn 18. Trước đó, không thể phóng to hay thu nhỏ màn chơi.`)}</p>`;
 
   /* PER GAME: one row per element, in unlock order */
@@ -1317,7 +1366,19 @@ function view(l){
        <ol class="colors">${colors.map((c,i)=>`<li>${cap(i+1,i+1)}<span><span class="sr">${i+1}: </span>${c}</span></li>`).join('')}</ol>`)+
     ent(nm('Train','Tàu'),params([
       [t('Exit','Đi ra'),t('The train moves in its direction. The body follows the path of the head.','Tàu chạy theo hướng của nó. Thân tàu đi theo đường của đầu tàu.')],
-      [t('Blocked tap','Chạm tàu bị chặn'),asm+t('the train moves forward, hits the blocking train and returns to its place.','tàu chạy tới, đụng tàu đang chặn rồi quay về chỗ cũ.')]
+      [t('Blocked tap','Chạm tàu bị chặn'),asm+t('the train moves forward, hits the blocking train and returns to its place.','tàu chạy tới, đụng tàu đang chặn rồi quay về chỗ cũ.')],
+      [t('Counter','Bộ đếm'),t('A number on the head: passengers still to carry.','Con số trên đầu tàu: số hành khách còn phải chở.')]
+    ]))+
+    ent(nm('Rail train','Tàu trên đường ray'),params([
+      [t('Look','Hình ảnh'),t('The head + 2 cars of the train, same color, counter on the head.','Đầu tàu + 2 toa, cùng màu tàu, bộ đếm trên đầu tàu.')],
+      [t('Animation','Chuyển động'),t('Runs left to right; passengers fly into it; turns into the exit branch when full. Final look TBD.','Chạy từ trái sang phải; hành khách bay vào tàu; rẽ vào lối ra khi đầy. Hình ảnh cuối cùng: TBD.')]
+    ]))+
+    ent(nm('Passenger','Hành khách'),params([
+      [t('Look','Hình ảnh'),t('A small colored figure in the passenger canvas. Final look TBD.','Hình người nhỏ có màu trong khu hành khách. Hình ảnh cuối cùng: TBD.')],
+      [t('Animation','Chuyển động'),t('Flies into the train when it boards; the column moves down.','Bay vào tàu khi lên tàu; cột dịch xuống.')]
+    ]))+
+    ent(nm('Rail slot icon','Biểu tượng slot'),params([
+      [t('Look','Hình ảnh'),t('A grey train-head silhouette when free; a head icon in the train’s color when used.','Hình bóng đầu tàu màu xám khi trống; biểu tượng đầu tàu cùng màu tàu khi đang dùng.')]
     ]));
 
   const an=t('Animation','Chuyển động'),look=t('Look','Hình ảnh');
@@ -1343,12 +1404,14 @@ function view(l){
     ['BGM Loading','ui',t('The loading scene is open','Đang ở màn hình tải'),0],
     ['BGM Home','ui',t('The home scene is open','Đang ở màn hình chính'),0],
     ['Win Level','ui',t('The player wins the level','Người chơi thắng màn'),3],
-    ['Lose Level','ui',t('The player is temporarily stuck (tickets at 0)','Người chơi tạm thời bị kẹt (hết ticket)'),3],
+    ['Lose Level','ui',t('The player is temporarily stuck (tickets at 0, or railway stuck)','Người chơi tạm thời bị kẹt (hết ticket, hoặc kẹt đường ray)'),3],
     ['Tap','ui',t('The player taps the screen','Người chơi chạm vào màn hình'),1],
     ['Coin Reward','ui',t('The player earns coins','Người chơi nhận xu'),0],
     ['Booster Reward','ui',t('The player earns a booster','Người chơi nhận công cụ hỗ trợ'),0],
     ['Tap on train','core',t('The player taps a train','Người chơi chạm vào một tàu'),1],
     ['Train hit','core',t('A train hits another train','Một tàu đụng tàu khác'),0],
+    ['Passenger board','core',t('A passenger boards a rail train','Một hành khách lên tàu trên đường ray'),0],
+    ['Railway full','core',t('The player taps a train while the rail is full','Người chơi chạm tàu khi đường ray đã đầy'),0],
     ['Tunnel break','el',t('The tunnel of an overlap train breaks','Đường hầm của tàu chồng nhau bị vỡ'),0],
     ['Link break','el',t('A Dual-Head Train is removed','Tàu hai đầu được lấy ra'),0],
     ['TBD','bo',t('Booster sounds are not in the GDD yet','GDD chưa có âm thanh cho booster'),0]
@@ -1374,7 +1437,8 @@ function view(l){
       `Các thông số mà đội có thể chỉnh mà không cần phát hành bản game mới.`)}</p>`+
     `<p class="note">${t(`Values follow the shared template defaults, except tickets and lives (from Train_GDD.md) and level loop back (40, 21). Confirm them for Train Journey.`,`Các giá trị theo mặc định của template chung, trừ ticket và mạng (lấy từ Train_GDD.md) và lặp lại màn (40, 21). Cần xác nhận lại cho Train Journey.`)}</p>`+
     rc(t('Gameplay','Gameplay'),[
-      ['level_ticket_count',t('Tickets at the start of each level (each tap on a blocked train costs 1)','Số ticket khi bắt đầu mỗi màn (mỗi lần chạm vào tàu bị chặn mất 1)'),'3',t('tickets','ticket')]
+      ['level_ticket_count',t('Tickets at the start of each level (each tap on a blocked train costs 1)','Số ticket khi bắt đầu mỗi màn (mỗi lần chạm vào tàu bị chặn mất 1)'),'3',t('tickets','ticket')],
+      ['rail_slot_count',t('Trains the rail holds at once (a level can override it with <code>railSlots</code>)','Số tàu đường ray chứa cùng lúc (màn có thể đặt riêng bằng <code>railSlots</code>)'),'5',t('trains','tàu')]
     ])+
     rc(t('Level reward','Thưởng qua màn'),[
       ['level_win_coin',t('Coins for completing a level','Số xu nhận khi hoàn thành màn'),'40',coin],
@@ -1601,6 +1665,13 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day('2026-12-23',
+      ent(t('Passengers and rail','Hành khách và đường ray'),ul([
+        t(`New core loop (1.1, 1.2): removed trains run on a rail and pick up passengers of their color from the passenger canvas. Full trains leave through the exit branch.`,`Core loop mới (1.1, 1.2): tàu lấy ra chạy trên đường ray và đón hành khách cùng màu từ khu hành khách. Tàu đầy rời đi qua lối ra.`),
+        t(`Rail slots (5) replace the progress bar. Rail full shows “Railway is full!”. Railway stuck is a new lose condition.`,`Slot đường ray (5) thay cho thanh tiến độ. Ray đầy hiện “Railway is full!”. Kẹt đường ray là điều kiện thua mới.`),
+        t(`Train capacity counter, new terms, new objects (3.2), new SFX rows and <code>rail_slot_count</code> in remote config.`,`Bộ đếm sức chứa trên tàu, thuật ngữ mới, đối tượng mới (3.2), dòng SFX mới và <code>rail_slot_count</code> trong cấu hình từ xa.`),
+        t(`Levels 1–10 redesigned: lower boards, more trains facing out. Level 1 FTUE now has a red and a blue train (2.2).`,`Thiết kế lại màn 1–10: bàn chơi thấp hơn, nhiều tàu hướng ra ngoài. FTUE màn 1 giờ có tàu đỏ và tàu xanh dương (2.2).`)
+      ])))+
     day('2026-11-02',
       ent(t('First-time losing and Eraser','Thua lần đầu và Eraser'),ul([
         t(`Revive (1.3): the first time a player runs out of tickets, the revive is free. Once per player.`,`Hồi sinh (1.3): lần đầu người chơi hết ticket, hồi sinh miễn phí. 1 lần cho mỗi người chơi.`),
