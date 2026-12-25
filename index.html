@@ -1036,9 +1036,10 @@ function view(l){
       t(`Not stuck while a full train is still on its way out, because its slot will free.`,`Chưa tính là kẹt khi còn tàu đầy đang trên đường ra, vì slot của nó sắp trống.`)
     ]))+
     ent(t('Level layout','Bố cục màn'),ul([
-      t(`Boards are lower than they are wide (7–9 columns, 5–7 rows) to leave room for the passenger canvas and the rail.`,`Bàn chơi thấp hơn chiều ngang (7–9 cột, 5–7 hàng) để chừa chỗ cho khu hành khách và đường ray.`),
+      t(`Boards are lower than they are wide (6–12 columns, 3–9 rows) to leave room for the passenger canvas and the rail.`,`Bàn chơi thấp hơn chiều ngang (6–12 cột, 3–9 hàng) để chừa chỗ cho khu hành khách và đường ray.`),
       t(`More trains face outward and untangling is lighter. The puzzle is mostly about reading passenger colors and choosing which train to send.`,`Nhiều tàu hướng mũi ra ngoài hơn, phần gỡ rối dễ hơn. Trọng tâm giải đố là đọc màu hành khách để chọn tàu gửi đi.`),
-      t(`Levels 1 and 2 are simple so the player learns the rail. Levels 1–10 are in the sheet tab “Level Data New”.`,`Màn 1 và 2 đơn giản để người chơi hiểu đường ray. Màn 1–10 nằm ở tab “Level Data New” trong sheet.`)
+      t(`Levels 1 and 2 are simple so the player learns the rail. Levels 1–40 are in the sheet tab “Level Data New”.`,`Màn 1 và 2 đơn giản để người chơi hiểu đường ray. Màn 1–40 nằm ở tab “Level Data New” trong sheet.`),
+      t(`Each level has its own board layout. Elements appear from their unlock level (1.4): Overlap from 7, Dual-Head from 17, Linked from 22.`,`Mỗi màn có bố cục bàn chơi riêng. Yếu tố đặc biệt xuất hiện từ màn mở khóa (1.4): Tàu chồng nhau từ màn 7, Tàu hai đầu từ 17, Tàu liên kết từ 22.`)
     ]))+
     ent('Ticket',ul([
       t(`Each level starts with 3 tickets.`,`Mỗi màn bắt đầu với 3 ticket.`),
@@ -1239,7 +1240,7 @@ function view(l){
       t(`<b>Layer order:</b> the crossing creates a top layer and a bottom layer.`,`<b>Thứ tự lớp:</b> điểm giao tạo ra lớp trên và lớp dưới.`),
       t(`<b>Removal order:</b> the top train must be cleared first. The bottom train stays locked and cannot be removed until the train covering it is gone.`,
         `<b>Thứ tự lấy ra:</b> phải lấy tàu ở trên ra trước. Tàu bên dưới bị khóa, chưa lấy ra được cho tới khi tàu đè lên nó đã đi.`)
-    ]),unlock(11),demo('overlap'))+
+    ]),unlock(7),demo('overlap'))+
     ent(N.el2,ul([
       t(`One train with a head at each end.`,`Một tàu có đầu ở cả hai phía.`),
       t(`<b>On tap, both heads free:</b> the train detaches at its middle point and each half exits in its own head’s direction.`,
@@ -1330,7 +1331,7 @@ function view(l){
   B['element-tutorial']=table(t('Element tutorial','Hướng dẫn yếu tố đặc biệt'),
     [t('Element','Yếu tố'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn')],
     [
-      [N.el1,popup('Remove the top train<br>before removing the one beneath.','Lấy tàu ở trên ra<br>trước tàu bên dưới.'),lvl(11)],
+      [N.el1,popup('Remove the top train<br>before removing the one beneath.','Lấy tàu ở trên ra<br>trước tàu bên dưới.'),lvl(7)],
       [N.el2,popup('Clear both ends of the train<br>before removing it.','Mở đường cho cả hai đầu tàu<br>trước khi lấy tàu ra.'),lvl(17)],
       [N.el3,popup('Linked Trains will exit together.','Các tàu liên kết sẽ cùng đi ra.'),lvl(22)]
     ]);
@@ -1348,7 +1349,7 @@ function view(l){
   const stops=[
     [1,t('First tutorial','Hướng dẫn đầu tiên'),'ftue','ftue-steps','FTUE'],
     [3,P.bo1,'boost','booster-mechanics'],[5,P.bo2,'boost','booster-mechanics'],[7,P.bo3,'boost','booster-mechanics'],
-    [11,P.el1,'elem','elements-mechanics'],[17,P.el2,'elem','elements-mechanics'],[22,P.el3,'elem','elements-mechanics']
+    [7,P.el1,'elem','elements-mechanics'],[17,P.el2,'elem','elements-mechanics'],[22,P.el3,'elem','elements-mechanics']
   ];
   B['ftue--tutorial:after']=`<div class="glance">
     <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
@@ -1671,6 +1672,11 @@ function view(l){
       ent(t('Offer unlock levels','Màn mở ưu đãi'),ul([
         t(`Remove Ads unlocks at level 13 (was 15). Starter Pack stays at level 12 and First-Class Package at level 10.`,`Remove Ads mở ở màn 13 (trước là 15). Starter Pack giữ màn 12, First-Class Package giữ màn 10.`),
         t(`Updated in remote config (5), the popup list (7.1) and the Remove Ads section (6.4).`,`Đã sửa ở cấu hình từ xa (5), danh sách popup (7.1) và mục Gỡ quảng cáo (6.4).`)
+      ]))+
+      ent(t('Overlap Trains at level 7','Tàu chồng nhau ở màn 7'),ul([
+        t(`${P.el1} now unlocks at level 7 (was 11): elements (1.4), element tutorial (2.3) and the unlock list.`,`${P.el1} giờ mở ở màn 7 (trước là 11): yếu tố đặc biệt (1.4), hướng dẫn yếu tố (2.3) và danh sách mở khóa.`),
+        t(`Level 7 also unlocks ${P.bo3}. The order of the two tutorial popups: TBD.`,`Màn 7 cũng mở ${P.bo3}. Thứ tự hai popup hướng dẫn: TBD.`),
+        t(`Levels 11–40 redesigned with the elements and added to the sheet tab “Level Data New”.`,`Thiết kế lại màn 11–40 có yếu tố đặc biệt và thêm vào tab “Level Data New” trong sheet.`)
       ])))+
     day('2026-12-23',
       ent(t('Passengers and rail','Hành khách và đường ray'),ul([
