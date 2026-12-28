@@ -966,11 +966,11 @@ function view(l){
   /* names reused across sections */
   const N={
     el1:nm('Overlap Trains','Tàu chồng nhau'),el2:nm('Dual-Head Train','Tàu hai đầu'),el3:nm('Linked Trains','Tàu liên kết'),
-    bo1:'Remove',bo2:'Shuffle',bo3:'Highlight'
+    bo1:'Remove',bo2:'Shuffle',bo3:'Erase'
   };
   const P={ /* plain names for running text and tables */
     el1:t('Overlap Trains','Tàu chồng nhau'),el2:t('Dual-Head Train','Tàu hai đầu'),el3:t('Linked Trains','Tàu liên kết'),
-    bo1:'Remove',bo2:'Shuffle',bo3:'Highlight'
+    bo1:'Remove',bo2:'Shuffle',bo3:'Erase'
   };
   const withEl=t('With elements','Khi gặp yếu tố đặc biệt');
   /* open questions from Train_GDD.md stay open: they are marked, not answered */
@@ -1013,7 +1013,7 @@ function view(l){
         [nm('Capacity','Sức chứa'),t('Passengers a train must carry. Shown as a counter on the head.','Số hành khách tàu phải chở. Hiện bằng bộ đếm trên đầu tàu.')],
         [nm('Life','Mạng'),t('Limits how often the player can fail and replay (max 5, refills over time).','Giới hạn số lần thua và chơi lại (tối đa 5, tự hồi theo thời gian).')],
         [nm('Element','Yếu tố đặc biệt'),t(`A special train type unlocked at a later level (${P.el1}, ${P.el2}, ${P.el3}).`,`Loại tàu đặc biệt mở ở màn sau (${P.el1}, ${P.el2}, ${P.el3}).`)],
-        ['Booster',t('A consumable helper item (Remove, Shuffle, Highlight).','Vật phẩm hỗ trợ dùng một lần (Remove, Shuffle, Highlight).')]
+        ['Booster',t('A consumable helper item (Remove, Shuffle, Erase).','Vật phẩm hỗ trợ dùng một lần (Remove, Shuffle, Erase).')]
       ],'compact'));
 
   B['main-game-mechanics']=
@@ -1314,7 +1314,7 @@ function view(l){
       t(`Takes at most 3 trains on the rail with the most seats left (highest counters).`,`Lấy tối đa 3 tàu trên đường ray còn nhiều slot trống nhất (bộ đếm cao nhất).`),
       t(`Each one leaves the rail together with passengers of its color, as many as its counter.`,`Mỗi tàu rời đường ray cùng với số hành khách cùng màu bằng bộ đếm của nó.`),
       t(`Their rail slots free up at once.`,`Slot của các tàu đó trống ngay.`),
-      t(`The name “Highlight” no longer fits the effect. New name: TBD.`,`Tên “Highlight” không còn khớp với tác dụng. Tên mới: TBD.`)
+      t(`Was called Highlight.`,`Trước đây tên là Highlight.`)
     ]),unlockB(7),demo('railClear'));
 
   /* ===== 2. FTUE & tutorial ===== */
@@ -1701,6 +1701,11 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day('2026-12-28',
+      ent(t('Boosters','Booster'),ul([
+        t(`The level 7 booster Highlight is now called Erase. Remove (level 3) keeps its name.`,`Booster màn 7 Highlight đổi tên thành Erase. Remove (màn 3) giữ tên.`),
+        t(`New looping demos for Shuffle and Erase (1.5).`,`Thêm demo chạy lặp cho Shuffle và Erase (1.5).`)
+      ])))+
     day('2026-12-25',
       ent(t('Offer unlock levels','Màn mở ưu đãi'),ul([
         t(`Remove Ads unlocks at level 13 (was 15). Starter Pack stays at level 12 and First-Class Package at level 10.`,`Remove Ads mở ở màn 13 (trước là 15). Starter Pack giữ màn 12, First-Class Package giữ màn 10.`),
@@ -1802,7 +1807,7 @@ function view(l){
     ['B',t('Board','Bàn chơi'),t('Interlocked trains. Each head points the way its train exits.','Các tàu đan vào nhau. Đầu tàu chỉ hướng tàu đi ra.')],
     ['C',t('Free train','Tàu tự do'),t('Nothing blocks the path from its head to the edge. Tap it and it leaves.','Đường từ đầu tàu tới mép bàn chơi không bị chặn. Chạm vào là tàu đi ra.')],
     ['D',t('Blocked train','Tàu bị chặn'),t('Another train’s body crosses its path. Tapping it costs a ticket.','Thân tàu khác cắt ngang đường ra. Chạm vào sẽ mất một ticket.')],
-    ['E',t('Booster bar','Thanh booster'),t('Remove, Shuffle and Highlight, unlocked at levels 3, 5 and 7.','Remove, Shuffle và Highlight, mở ở màn 3, 5 và 7.')]
+    ['E',t('Booster bar','Thanh booster'),t('Remove, Shuffle and Erase, unlocked at levels 3, 5 and 7.','Remove, Shuffle và Erase, mở ở màn 3, 5 và 7.')]
   ];
   const hero=`<div class="hero" id="top" data-sec="top" data-spy="top">
     <div>
