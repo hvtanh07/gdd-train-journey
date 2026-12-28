@@ -830,6 +830,37 @@ const DEMOS={
     tracks:()=>[
       ...ringTracks('.hl-t',.5),
       ['.hl-l','opacity',[[0,0],[.9,0],[1.3,1]]]
+    ]},
+  shuffleTJ:{D:5.6, /* free trains take the colors at the front of the queue; blocked trains take the old colors */
+    svg:()=>{
+      const pax=[[5,6,4,7,4,6,5,7],[7,4,6,4,7,4,6,4]].map((row,r)=>row.map((c,i)=>`<circle class="f${c}" cx="${16+i*19}" cy="${14+r*16}" r="6"/>`).join('')).join('');
+      const brd=(a,b,c,d)=>`<g class="sh-f">${train([[40,150],[40,92]],a)}${train([[70,70],[146,70]],b)}</g>${train([[150,150],[92,150]],c)}${train([[110,176],[110,108]],d)}`;
+      return clipBox('sh',pax+`<line class="slot" x1="6" y1="40" x2="160" y2="40"/>`+`<g class="sh-old">${brd(1,2,4,7)}</g><g class="sh-new" style="opacity:0">${brd(4,7,1,2)}</g>`)+
+        tjBtn+`<circle class="tap sh-t" cx="180" cy="20" r="15" style="opacity:0"/>`;},
+    tracks:()=>[
+      ...ringTracks('.sh-t',.5),
+      ['.sh-old','opacity',[[0,1],[1.0,1],[1.5,0]]],
+      ['.sh-new','opacity',[[0,0],[1.0,0],[1.5,1]]],
+      ['.sh-new .sh-f','transform',[[1.3,'scale(1)'],[1.55,'scale(1.04)'],[1.8,'scale(1)']]]
+    ]},
+  railClear:{D:5.6, /* the 3 rail trains with the most seats left leave, with that many passengers of their color */
+    svg:()=>{
+      const rows=[[6,5,1,3,2,6,4,3],[1,3,2,6,1,5,3,1],[2,1,3,5,1,6,2,4]];
+      const pax=rows.map((row,r)=>row.map((c,i)=>`<circle class="f${c}${[1,2,3].includes(c)?' rc-p'+c:''}" cx="${16+i*19}" cy="${16+r*18}" r="6.5"/>`).join('')).join('');
+      const tok=(x,c,n,cls)=>`<g class="${cls}"><rect class="f${c}" x="${x}" y="132" width="13" height="13" rx="3"/><rect class="f${c}" x="${x+15}" y="134" width="11" height="11" rx="2.5"/><rect class="f${c}" x="${x+28}" y="134" width="11" height="11" rx="2.5"/>${pin(x+20,118,n)}</g>`;
+      return clipBox('rc',pax+`<rect class="trackfill" x="0" y="146" width="200" height="6" rx="3"/>`+
+        tok(6,1,'6','rc-out')+tok(54,4,'2','rc-stay')+tok(102,3,'5','rc-out')+tok(150,2,'4','rc-out')+
+        `<text class="rc-s1" x="12" y="180" text-anchor="start" style="font:700 13px var(--display);fill:var(--ink)">4/5</text>`+
+        `<text class="rc-s2" x="12" y="180" text-anchor="start" style="font:700 13px var(--display);fill:var(--ink);opacity:0">1/5</text>`)+
+        tjBtn+`<circle class="tap rc-t" cx="180" cy="20" r="15" style="opacity:0"/>`;},
+    tracks:()=>[
+      ...ringTracks('.rc-t',.5),
+      ['.rc-p1,.rc-p2,.rc-p3','opacity',[[0,1],[1.0,1],[1.5,0]]],
+      ['.rc-p1,.rc-p2,.rc-p3','transform',[[1.0,'scale(1)'],[1.5,'scale(.3)']]],
+      ['.rc-out','transform',[[1.4,T(0,0)],[2.3,T(0,-40)]]],
+      ['.rc-out','opacity',[[0,1],[1.6,1],[2.3,0]]],
+      ['.rc-s1','opacity',[[0,1],[2.2,1],[2.3,0]]],
+      ['.rc-s2','opacity',[[0,0],[2.2,0],[2.3,1]]]
     ]}
 };
 /* play-screen sketch: tickets on top, the board of trains, the booster bar below */
@@ -935,11 +966,11 @@ function view(l){
   /* names reused across sections */
   const N={
     el1:nm('Overlap Trains','Tàu chồng nhau'),el2:nm('Dual-Head Train','Tàu hai đầu'),el3:nm('Linked Trains','Tàu liên kết'),
-    bo1:'Remove',bo2:'Shuffle',bo3:'Highlight'
+    bo1:'Remove',bo2:'Shuffle',bo3:'Erase'
   };
   const P={ /* plain names for running text and tables */
     el1:t('Overlap Trains','Tàu chồng nhau'),el2:t('Dual-Head Train','Tàu hai đầu'),el3:t('Linked Trains','Tàu liên kết'),
-    bo1:'Remove',bo2:'Shuffle',bo3:'Highlight'
+    bo1:'Remove',bo2:'Shuffle',bo3:'Erase'
   };
   const withEl=t('With elements','Khi gặp yếu tố đặc biệt');
   /* open questions from Train_GDD.md stay open: they are marked, not answered */
@@ -982,7 +1013,7 @@ function view(l){
         [nm('Capacity','Sức chứa'),t('Passengers a train must carry. Shown as a counter on the head.','Số hành khách tàu phải chở. Hiện bằng bộ đếm trên đầu tàu.')],
         [nm('Life','Mạng'),t('Limits how often the player can fail and replay (max 5, refills over time).','Giới hạn số lần thua và chơi lại (tối đa 5, tự hồi theo thời gian).')],
         [nm('Element','Yếu tố đặc biệt'),t(`A special train type unlocked at a later level (${P.el1}, ${P.el2}, ${P.el3}).`,`Loại tàu đặc biệt mở ở màn sau (${P.el1}, ${P.el2}, ${P.el3}).`)],
-        ['Booster',t('A consumable helper item (Remove, Shuffle, Highlight).','Vật phẩm hỗ trợ dùng một lần (Remove, Shuffle, Highlight).')]
+        ['Booster',t('A consumable helper item (Remove, Shuffle, Erase).','Vật phẩm hỗ trợ dùng một lần (Remove, Shuffle, Erase).')]
       ],'compact'));
 
   B['main-game-mechanics']=
@@ -1226,7 +1257,9 @@ function view(l){
     linkedTrains:t('Tapping one selects both. Both are free, so they exit together.','Chạm một tàu là chọn cả hai. Cả hai đều tự do nên cùng đi ra.'),
     removeB:t('The game picks a free train at random and it exits.','Trò chơi chọn ngẫu nhiên một tàu tự do và tàu đó đi ra.'),
     erase:t('The player taps any train, even a blocked one. It disappears in place.','Người chơi chạm vào bất kỳ tàu nào, kể cả tàu bị chặn. Tàu biến mất tại chỗ.'),
-    highlight:t('A line from every head shows each train’s exit path.','Một đường kẻ từ mỗi đầu tàu cho thấy đường ra của tàu đó.')
+    highlight:t('A line from every head shows each train’s exit path.','Một đường kẻ từ mỗi đầu tàu cho thấy đường ra của tàu đó.'),
+    shuffleTJ:t('Free trains take the colors at the front of the queue. Blocked trains take the old colors.','Tàu tự do nhận các màu ở đầu hàng chờ. Tàu bị chặn nhận lại màu cũ.'),
+    railClear:t('The 3 rail trains with the most seats left leave, with that many passengers of their color. Slots free up.','3 tàu trên ray còn nhiều chỗ trống nhất rời đi, kèm số hành khách cùng màu bằng bộ đếm. Slot trống ngay.')
   };
   /* demo(key) shows DEMOS[key] with its DCAP caption; pass a caption as the second argument to override it */
   const demo=(k,c)=>{const cp=c||DCAP[k]||'';return DEMOS[k]?`<figure class="demo" data-demo="${k}"><div class="demo-box"><svg viewBox="0 0 200 196" role="img" aria-label="${esc(cp.replace(/<[^>]+>/g,''))}"><g class="scene">${DEMOS[k].svg()}</g></svg>`+
@@ -1275,14 +1308,14 @@ function view(l){
       t(`Trains that can be removed now change their color and slot count (capacity) to those colors.`,`Các tàu đang gỡ được đổi màu và số slot (sức chứa) sang các màu đó.`),
       asm+t(`color and capacity are swapped with blocked trains of the target colors, so for each color the passengers still match the trains. A free train that already has one of the colors keeps it.`,`màu và sức chứa được đổi chéo với các tàu bị chặn mang màu cần lấy, nên với mỗi màu số hành khách vẫn khớp với tàu. Tàu tự do đã có sẵn một trong các màu đó thì giữ nguyên.`),
       t(`How Shuffle treats elements is not in the GDD yet: TBD.`,`Shuffle xử lý các yếu tố đặc biệt thế nào thì GDD chưa nói: TBD.`)
-    ]),unlockB(5))+
+    ]),unlockB(5),demo('shuffleTJ'))+
     ent(N.bo3,ul([
       t(`New logic: a remove booster for the rail.`,`Logic mới: booster gỡ tàu trên đường ray.`),
       t(`Takes at most 3 trains on the rail with the most seats left (highest counters).`,`Lấy tối đa 3 tàu trên đường ray còn nhiều slot trống nhất (bộ đếm cao nhất).`),
       t(`Each one leaves the rail together with passengers of its color, as many as its counter.`,`Mỗi tàu rời đường ray cùng với số hành khách cùng màu bằng bộ đếm của nó.`),
       t(`Their rail slots free up at once.`,`Slot của các tàu đó trống ngay.`),
-      t(`The name “Highlight” no longer fits the effect. New name: TBD.`,`Tên “Highlight” không còn khớp với tác dụng. Tên mới: TBD.`)
-    ]),unlockB(7));
+      t(`Was called Highlight.`,`Trước đây tên là Highlight.`)
+    ]),unlockB(7),demo('railClear'));
 
   /* ===== 2. FTUE & tutorial ===== */
   B['ftue--tutorial']=`<p class="sec-intro">${t(
@@ -1668,6 +1701,11 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day('2026-12-28',
+      ent(t('Boosters','Booster'),ul([
+        t(`The level 7 booster Highlight is now called Erase. Remove (level 3) keeps its name.`,`Booster màn 7 Highlight đổi tên thành Erase. Remove (màn 3) giữ tên.`),
+        t(`New looping demos for Shuffle and Erase (1.5).`,`Thêm demo chạy lặp cho Shuffle và Erase (1.5).`)
+      ])))+
     day('2026-12-25',
       ent(t('Offer unlock levels','Màn mở ưu đãi'),ul([
         t(`Remove Ads unlocks at level 13 (was 15). Starter Pack stays at level 12 and First-Class Package at level 10.`,`Remove Ads mở ở màn 13 (trước là 15). Starter Pack giữ màn 12, First-Class Package giữ màn 10.`),
@@ -1769,7 +1807,7 @@ function view(l){
     ['B',t('Board','Bàn chơi'),t('Interlocked trains. Each head points the way its train exits.','Các tàu đan vào nhau. Đầu tàu chỉ hướng tàu đi ra.')],
     ['C',t('Free train','Tàu tự do'),t('Nothing blocks the path from its head to the edge. Tap it and it leaves.','Đường từ đầu tàu tới mép bàn chơi không bị chặn. Chạm vào là tàu đi ra.')],
     ['D',t('Blocked train','Tàu bị chặn'),t('Another train’s body crosses its path. Tapping it costs a ticket.','Thân tàu khác cắt ngang đường ra. Chạm vào sẽ mất một ticket.')],
-    ['E',t('Booster bar','Thanh booster'),t('Remove, Shuffle and Highlight, unlocked at levels 3, 5 and 7.','Remove, Shuffle và Highlight, mở ở màn 3, 5 và 7.')]
+    ['E',t('Booster bar','Thanh booster'),t('Remove, Shuffle and Erase, unlocked at levels 3, 5 and 7.','Remove, Shuffle và Erase, mở ở màn 3, 5 và 7.')]
   ];
   const hero=`<div class="hero" id="top" data-sec="top" data-spy="top">
     <div>
