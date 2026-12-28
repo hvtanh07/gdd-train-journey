@@ -1011,7 +1011,6 @@ function view(l){
         [nm('Rail','Đường ray'),t('The track between the passenger canvas and the board. Removed trains run on it.','Đường ray giữa khu hành khách và bàn chơi. Tàu đã lấy ra chạy trên đó.')],
         [nm('Rail slot','Slot đường ray'),t('One place for a train on the rail. 5 by default, up to 7 with RV Slots.','Một chỗ cho tàu trên đường ray. Mặc định 5, tối đa 7 khi mở RV Slot.')],
         [nm('Capacity','Sức chứa'),t('Passengers a train must carry. Shown as a counter on the head.','Số hành khách tàu phải chở. Hiện bằng bộ đếm trên đầu tàu.')],
-        [nm('Life','Mạng'),t('Limits how often the player can fail and replay (max 5, refills over time).','Giới hạn số lần thua và chơi lại (tối đa 5, tự hồi theo thời gian).')],
         [nm('Element','Yếu tố đặc biệt'),t(`A special train type unlocked at a later level (${P.el1}, ${P.el2}, ${P.el3}).`,`Loại tàu đặc biệt mở ở màn sau (${P.el1}, ${P.el2}, ${P.el3}).`)],
         ['Booster',t('A consumable helper item (Remove, Shuffle, Erase).','Vật phẩm hỗ trợ dùng một lần (Remove, Shuffle, Erase).')]
       ],'compact'));
@@ -1083,34 +1082,8 @@ function view(l){
   const kv=pairs=>`<dl class="kv">${pairs.map(([k,v])=>`<div class="blk"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   const lead=x=>`<p class="lead">${x}</p>`;
 
-  /* 1.3 order: hearts, element unlock progress, win screen bonus, RV slot, level loop back, revive */
+  /* 1.3 order: element unlock progress, win screen bonus, RV slot, level loop back, revive */
   B['additional-mechanics']=
-    sys(nm('Heart system (lives)','Hệ thống tim'),
-      lead(t(`Limits how often the player can lose and replay. Lives refill over time.`,
-             `Giới hạn số lần thua và chơi lại. Tim tự hồi theo thời gian.`))+
-      tiles([
-        ['5',t('Maximum lives','Số tim tối đa')],
-        [t('20 min','20 phút'),t('To refill one life','Để hồi 1 tim')]
-      ])+
-      table(t('Heart rules','Quy tắc tim'),[t('When','Khi'),t('Lives','Tim')],[
-        [t('Below 5 lives','Dưới 5 tim'),t('+1 every 20 min, stops at 5','+1 mỗi 20 phút, dừng khi đủ 5')],
-        [t('Lose and restart · Restart manually · Exit to Home','Thua rồi chơi lại · Tự chơi lại · Thoát về màn hình chính'),'−1'],
-        [t('Unlimited lives active','Đang có tim vô hạn'),t('No change','Không đổi')]
-      ],'compact')+
-      panel(t('Unlimited lives','Tim vô hạn'),
-        kv([
-          [t('Source','Nguồn'),t(`IAP packs (Unlimited lives column in 6.1).`,`Các gói IAP (cột Tim vô hạn ở mục 6.1).`)],
-          [t('While active','Khi đang có'),t(`No life is lost. The HUD heart shows ∞ and the timer.`,`Không mất tim. Tim trên HUD hiện ∞ kèm đồng hồ.`)],
-          [t('Timer','Đồng hồ'),t(`Real time, also while the game is closed.`,`Theo giờ thực, kể cả khi tắt game.`)],
-          [t('Stacking','Cộng dồn'),t(`New time adds to the time left (time left + the new pack’s time).`,`Thời gian mới cộng vào thời gian còn lại (thời gian còn lại + thời gian của gói mới).`)],
-          [t('When it ends','Khi hết giờ'),t(`Normal life count and refill resume.`,`Số tim và việc hồi tim trở lại bình thường.`)]
-        ])+
-        table(t('Unlimited lives timer format','Định dạng đồng hồ tim vô hạn'),
-          [t('Time left','Thời gian còn lại'),t('Format','Định dạng'),t('Example','Ví dụ')],
-          [[t('≥ 1 day','≥ 1 ngày'),'<code>xxd</code>','<code>2d</code>'],
-           [t('≥ 1 hour','≥ 1 giờ'),'<code>xxh yym</code>','<code>12h 23m</code>'],
-           [t('< 1 hour','< 1 giờ'),'<code>mm:ss</code>','<code>15:12</code>']],'compact')))+
-
     sys(nm('Element unlock progress system','Thanh tiến độ mở khóa yếu tố'),
       lead(t(`A bar on the Victory screen: levels left until the next element unlocks.`,
              `Thanh trên màn hình chiến thắng: còn bao nhiêu màn nữa thì mở yếu tố tiếp theo.`))+
@@ -1211,7 +1184,7 @@ function view(l){
           [[t('Content level','Màn nội dung'),'40','21','22','…','40','21']],'compact'))+
       panel(t('Rules','Quy tắc'),ul([
         t(`All UI and level checks (offers, Skip Level, remote config) use the shown level.`,`Mọi giao diện và điều kiện theo màn (ưu đãi, Bỏ qua màn, cấu hình từ xa) dùng màn hiển thị.`),
-        t(`Looped levels play like any level: same rewards, bonus, hearts, revive.`,`Màn lặp chơi như mọi màn: cùng thưởng, thưởng thêm, tim, hồi sinh.`),
+        t(`Looped levels play like any level: same rewards, bonus, revive.`,`Màn lặp chơi như mọi màn: cùng thưởng, thưởng thêm, hồi sinh.`),
         t(`An update that adds levels: players inside the new range play the real level.`,`Bản cập nhật thêm màn: người chơi trong khoảng màn mới chơi đúng màn đó.`),
         t(`Analytics logs both shown and content level.`,`Analytics ghi cả màn hiển thị và màn nội dung.`)
       ])+`<p class="note">${t(`Remote config: <code>level_loop_last_level</code>, <code>level_loop_start_level</code>. Last level 40 is the template value: confirm for Train Journey.`,`Cấu hình từ xa: <code>level_loop_last_level</code>, <code>level_loop_start_level</code>. Màn cuối 40 là giá trị của template: cần xác nhận cho Train Journey.`)}</p>`))+
@@ -1237,7 +1210,7 @@ function view(l){
         t(`If the player gives up instead, the free offer is used up.`,`Nếu người chơi bỏ cuộc, lượt miễn phí cũng mất.`)
       ]))+
       panel(t('On revive','Khi hồi sinh'),ul([
-        t(`Continue from where it stopped. No restart, no life lost.`,`Chơi tiếp từ chỗ dừng. Không chơi lại, không mất tim.`),
+        t(`Continue from where it stopped. No restart.`,`Chơi tiếp từ chỗ dừng. Không chơi lại.`),
         t(`${P.bo3} runs for free: up to 3 rail trains with the most seats left leave with their passengers, and their slots free up. The player's own ${P.bo3} count does not change.`,`${P.bo3} chạy miễn phí: tối đa 3 tàu trên ray còn nhiều chỗ trống nhất rời đi cùng hành khách, slot trống ngay. Số ${P.bo3} của người chơi không bị trừ.`),
         t(`Revive count and price reset on a new attempt.`,`Số lần và giá hồi sinh tính lại khi bắt đầu lượt mới.`),
         t(`Ad or purchase fails: back to the popup.`,`Quảng cáo hoặc giao dịch lỗi: quay lại popup.`)
@@ -1466,7 +1439,7 @@ function view(l){
   const rcHeads=[t('Key','Key'),t('Description','Mô tả'),t('Value','Giá trị'),t('Unit','Đơn vị')];
   const rc=(name,rows)=>ent(name,table(name,rcHeads,
     rows.map(([k,d,v,u])=>[`<code lang="en">${k}</code>`,d,v,u])));
-  const coin=t('coin','xu'),coins=t('coins','xu'),lives=t('lives','mạng'),boosters=t('boosters','công cụ');
+  const coin=t('coin','xu'),coins=t('coins','xu'),boosters=t('boosters','công cụ');
   const cost=u=>`${t('cost','giá')} · ${u}`,rew=u=>`${t('reward','thưởng')} · ${u}`;
   const boost=(id,en,v,price)=>[
     [`booster_${id}_coin_price`,t(`${en} booster — buy with coins — COST: coins paid`,`Công cụ ${v} — mua bằng xu — GIÁ: số xu phải trả`),price,cost(coins)],
@@ -1476,7 +1449,7 @@ function view(l){
   B['remote-config']=`<p class="sec-intro">${t(
       `Values the team can change without releasing a new build.`,
       `Các thông số mà đội có thể chỉnh mà không cần phát hành bản game mới.`)}</p>`+
-    `<p class="note">${t(`Values follow the shared template defaults, except lives (from Train_GDD.md), rail slots (5 + 2 RV), level loop back (40, 21) and offer unlock levels (12, 13, 10). Confirm them for Train Journey.`,`Các giá trị theo mặc định của template chung, trừ mạng (lấy từ Train_GDD.md), slot đường ray (5 + 2 RV), lặp lại màn (40, 21) và màn mở ưu đãi (12, 13, 10). Cần xác nhận lại cho Train Journey.`)}</p>`+
+    `<p class="note">${t(`Values follow the shared template defaults, except rail slots (5 + 2 RV), level loop back (40, 21) and offer unlock levels (12, 13, 10). Confirm them for Train Journey.`,`Các giá trị theo mặc định của template chung, trừ slot đường ray (5 + 2 RV), lặp lại màn (40, 21) và màn mở ưu đãi (12, 13, 10). Cần xác nhận lại cho Train Journey.`)}</p>`+
     rc(t('Gameplay','Gameplay'),[
       ['rail_slot_count',t('Trains the rail holds at once (a level can override it with <code>railSlots</code>)','Số tàu đường ray chứa cùng lúc (màn có thể đặt riêng bằng <code>railSlots</code>)'),'5',t('trains','tàu')],
       ['rail_rv_slot_count',t('Extra rail slots the player can open with a rewarded ad, one ad each','Số slot đường ray mở thêm bằng quảng cáo có thưởng, mỗi slot 1 lần xem'),'2',t('slots','slot')]
@@ -1493,15 +1466,6 @@ function view(l){
     rc(t('Level loop back','Lặp lại màn chơi'),[
       ['level_loop_last_level',t('Last level. After it, the game loops back.','Màn cuối cùng. Sau màn này, game quay lại lặp màn.'),'40',t('level','màn')],
       ['level_loop_start_level',t('Level the loop starts from','Màn bắt đầu vòng lặp'),'21',t('level','màn')]
-    ])+
-    rc(t('Lives','Mạng'),[
-      ['lives_max',t('Maximum lives','Số mạng tối đa'),'5',lives],
-      ['life_refill_minutes',t('Minutes to regenerate 1 life','Số phút để hồi 1 mạng'),'20',t('min','phút')]
-    ])+
-    rc(t('Lives refill — cost and reward (offered at 0 lives)','Nạp mạng — giá và thưởng (hiện khi còn 0 mạng)'),[
-      ['lives_refill_coin_cost',t('Refill with coins — COST: coins paid','Nạp bằng xu — GIÁ: số xu phải trả'),'900',cost(coins)],
-      ['lives_refill_coin_amount',t('Refill with coins — REWARD: lives given','Nạp bằng xu — THƯỞNG: số mạng nhận'),'5',rew(lives)],
-      ['lives_refill_ad_amount',t('Refill with ads — REWARD: lives given','Nạp bằng quảng cáo — THƯỞNG: số mạng nhận'),'1',rew(lives)]
     ])+
     rc(t('Boosters — cost and reward','Công cụ hỗ trợ — giá và thưởng'),[
       ...boost('weak','Weak','yếu','900'),
@@ -1528,33 +1492,32 @@ function view(l){
   const pid=s=>`<code>${PID}_${s}</code>`;
   const see=(id,n)=>`<a href="#${id}">${n}</a>`;
   const bx=n=>t(`${n}× each booster`,`Mỗi công cụ ×${n}`);
-  const hr=n=>t(`${n} hour${n>1?'s':''}`,`${n} giờ`);
   const packs=[
     [t('Remove Ads','Gỡ quảng cáo')],
-    ['Remove Ads Pack',pid('removeads'),'2,500',dash,dash,t('Remove Ads + Play Offline','Gỡ quảng cáo + Chơi offline'),'$7.99'],
+    ['Remove Ads Pack',pid('removeads'),'2,500',dash,t('Remove Ads + Play Offline','Gỡ quảng cáo + Chơi offline'),'$7.99'],
     [t('Limited Time Pack','Gói giới hạn thời gian')],
-    ['Starter Pack',pid('starterpack'),'2,500',bx(2),hr(2),dash,'$1.99'],
+    ['Starter Pack',pid('starterpack'),'2,500',bx(2),dash,'$1.99'],
     [t('Special Pack','Gói đặc biệt')],
-    ['Small Pack',pid('smallpack'),'2,500',bx(2),hr(1),dash,'$4.99'],
-    ['Medium Pack',pid('mediumpack'),'10,000',bx(5),hr(2),dash,'$9.99'],
-    ['Ultra Pack',pid('ultrapack'),'25,000',bx(10),hr(6),dash,'$24.99'],
+    ['Small Pack',pid('smallpack'),'2,500',bx(2),dash,'$4.99'],
+    ['Medium Pack',pid('mediumpack'),'10,000',bx(5),dash,'$9.99'],
+    ['Ultra Pack',pid('ultrapack'),'25,000',bx(10),dash,'$24.99'],
     [t('Gold Pack','Gói vàng')],
-    ['1,000 Gold',pid('1000coins'),'1,000',dash,dash,dash,'$1.99'],
-    ['5,000 Gold',pid('5000coins'),'5,000',dash,dash,dash,'$4.99'],
-    ['11,500 Gold',pid('11500coins'),'11,500',dash,dash,dash,'$9.99'],
-    ['30,000 Gold',pid('30000coins'),'30,000',dash,dash,dash,'$24.99'],
-    ['70,000 Gold',pid('70000coins'),'70,000',dash,dash,dash,'$49.99'],
-    ['150,000 Gold',pid('150000coins'),'150,000',dash,dash,dash,'$99.99'],
+    ['1,000 Gold',pid('1000coins'),'1,000',dash,dash,'$1.99'],
+    ['5,000 Gold',pid('5000coins'),'5,000',dash,dash,'$4.99'],
+    ['11,500 Gold',pid('11500coins'),'11,500',dash,dash,'$9.99'],
+    ['30,000 Gold',pid('30000coins'),'30,000',dash,dash,'$24.99'],
+    ['70,000 Gold',pid('70000coins'),'70,000',dash,dash,'$49.99'],
+    ['150,000 Gold',pid('150000coins'),'150,000',dash,dash,'$99.99'],
     ['First-Class Package'],
-    ['200 Gold',dash,'200',t('1 booster','1 công cụ'),dash,dash,t('Rewarded ad','Quảng cáo có thưởng')]
+    ['200 Gold',dash,'200',t('1 booster','1 công cụ'),dash,t('Rewarded ad','Quảng cáo có thưởng')]
   ];
-  const NUMC={2:1,6:1};
-  const packHead=[t('Pack','Gói'),'ID',t('Gold','Vàng'),t('Boosters','Công cụ hỗ trợ'),t('Unlimited lives','Tim vô hạn'),t('Other benefit','Lợi ích khác'),t('Price (USD)','Giá (USD)')];
+  const NUMC={2:1,5:1};
+  const packHead=[t('Pack','Gói'),'ID',t('Gold','Vàng'),t('Boosters','Công cụ hỗ trợ'),t('Other benefit','Lợi ích khác'),t('Price (USD)','Giá (USD)')];
   B['pack-list']=`<p class="sec-intro">${t(`All IAP packs, in store order. IDs use the prefix <code>${PID}</code>.`,
       `Mọi gói IAP, theo thứ tự trong cửa hàng. Mã sản phẩm dùng tiền tố <code>${PID}</code>.`)}</p>`+
     `<div class="tbl xwide" tabindex="0" role="region" aria-label="${esc(t('Pack list','Danh sách gói'))}"><table><thead><tr>${packHead.map((h,i)=>`<th scope="col"${NUMC[i]?' class="num"':''}>${h}</th>`).join('')}</tr></thead><tbody>${
-    packs.map(r=>r.length===1?`<tr class="grp"><th scope="rowgroup" colspan="7">${r[0]}</th></tr>`
-      :`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td>${r.slice(2).map((c,i)=>`<td${NUMC[i+2]?' class="num"':(i+2===5?' class="wrap"':'')}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    packs.map(r=>r.length===1?`<tr class="grp"><th scope="rowgroup" colspan="6">${r[0]}</th></tr>`
+      :`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td>${r.slice(2).map((c,i)=>`<td${NUMC[i+2]?' class="num"':(i+2===4?' class="wrap"':'')}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
   /* one row per popup: [name, paid with, unlock, when it shows, repeats, limits, rules]. Store and icon rules live in each popup's detail section. */
   const popRows=[
@@ -1583,11 +1546,7 @@ function view(l){
     [nm('Revive','Hồi sinh'),t('Coins or rewarded ad','Xu hoặc quảng cáo có thưởng'),t('Always','Luôn có'),
       t(`The moment the railway is stuck`,`Ngay khi kẹt đường ray`),
       t(`Each time the railway is stuck in the same attempt`,`Mỗi lần kẹt đường ray trong cùng lượt chơi`),
-      t(`1 ad revive per attempt. 1st loss ever: 1 free revive.`,`1 lần bằng quảng cáo mỗi lượt. Thua lần đầu: 1 lần hồi sinh miễn phí.`),see('additional-mechanics','1.3')],
-    [nm('Refill lives','Nạp tim'),t('Coins (900 → 5 lives) or rewarded ad (1 life)','Xu (900 → 5 tim) hoặc quảng cáo có thưởng (1 tim)'),t('Always','Luôn có'),
-      t(`Starting a level with 0 lives`,`Bắt đầu màn khi còn 0 tim`),
-      t(`Each time the condition is met`,`Mỗi lần thỏa điều kiện`),
-      dash,see('remote-config','5')]
+      t(`1 ad revive per attempt. 1st loss ever: 1 free revive.`,`1 lần bằng quảng cáo mỗi lượt. Thua lần đầu: 1 lần hồi sinh miễn phí.`),see('additional-mechanics','1.3')]
   ];
   const popHead=[t('Popup','Popup'),t('Paid with','Trả bằng'),t('Unlock level','Màn mở khóa'),t('When it shows','Khi nào hiện'),t('Repeats','Lặp lại'),t('Limits','Giới hạn'),t('Rules','Quy tắc')];
   B['popup-list']=`<p class="sec-intro">${t(`Every offer popup. Use it as the checklist when adding or changing one.`,
@@ -1612,7 +1571,7 @@ function view(l){
   B['store']=kv([
       [t('Opens from','Mở từ'),ul([
         t(`Home screen and the HUD gold counter.`,`Màn hình chính và ô đếm vàng trên HUD.`),
-        t(`Booster purchase screen, Revive popup, Heart refill screen, when the player doesn’t have enough coins.`,`Màn hình mua công cụ, popup Hồi sinh, màn hình nạp tim, khi người chơi không đủ xu.`),
+        t(`Booster purchase screen and Revive popup, when the player doesn’t have enough coins.`,`Màn hình mua công cụ và popup Hồi sinh, khi người chơi không đủ xu.`),
         t(`Closing the store returns the player to the screen they came from.`,`Đóng cửa hàng sẽ quay về đúng màn hình trước đó.`)])],
       [t('Visibility','Hiển thị'),t(`Starter Pack and Remove Ads: see their Store & Icon rules (${see('starter-pack','6.3')}, ${see('remove-ads','6.4')}). Others: always, buy any number of times.`,`Gói Khởi đầu và Gỡ quảng cáo: xem quy tắc Cửa hàng & Biểu tượng (mục ${see('starter-pack','6.3')}, ${see('remove-ads','6.4')}). Các gói khác: luôn có, mua nhiều lần.`)],
       [t('Purchase OK','Mua thành công'),t(`Reward animation to the HUD, then update counters.`,`Hiệu ứng thưởng bay lên HUD, rồi cập nhật con số.`)],
@@ -1622,7 +1581,7 @@ function view(l){
   B['starter-pack']=
     sys(nm('Starter Pack','Gói Khởi đầu'),
       lead(t(`One-time, low-price pack for first buyers, shown as “60% OFF – Limited Time”.`,`Gói giá rẻ mua một lần cho người mua lần đầu, hiện là “60% OFF – Limited Time”.`))+
-      tiles([['2,500',t('Gold','Vàng')],['2×',t('Each booster','Mỗi công cụ')],[t('2 h','2 giờ'),t('Unlimited lives','Tim vô hạn')],['$1.99',t('Price','Giá'),'hot']])+
+      tiles([['2,500',t('Gold','Vàng')],['2×',t('Each booster','Mỗi công cụ')],['$1.99',t('Price','Giá'),'hot']])+
       panel(t('Popup appear logic','Logic hiện popup'),
         table(t('Starter Pack popup appear logic','Logic hiện popup Gói Khởi đầu'),[t('Popup shows','Lần hiện'),t('Trigger','Điều kiện'),t('Hard cap','Giới hạn')],[
           [t('1st','Lần 1'),t('Level Complete of level 12','Level Complete màn 12'),t('Once. Starts the 72 h timer.','1 lần. Bắt đầu timer 72 giờ.')],
@@ -1695,7 +1654,7 @@ function view(l){
       [t('Unlock','Mở khóa'),t('From the start','Có ngay từ đầu'),t(`${P.bo3} unlocks`,`Khi mở ${P.bo3}`)],
       [t('Shows when','Khi nào hiện'),t('Lose screen, after 3 fails in a row on the same level (resets on win or skip)','Màn hình thua, sau 3 lần thua liên tiếp cùng một màn (tính lại khi thắng hoặc bỏ qua)'),t(`Restarting a level (lose screen or restart button) with 0 ${P.bo3}, before the level starts`,`Chơi lại một màn (màn hình thua hoặc nút chơi lại) khi có 0 ${P.bo3}, trước khi màn bắt đầu`)],
       [t('Cost','Chi phí'),t('1 rewarded ad or coins (remote config)','1 quảng cáo có thưởng hoặc xu (cấu hình từ xa)'),t('1 rewarded ad','1 quảng cáo có thưởng')],
-      [t('Result','Kết quả'),t('Level counts as done. No coins, no bonus. Counts toward element unlock. No life lost.','Màn tính là đã qua. Không xu, không thưởng thêm. Vẫn tính vào thanh mở khóa yếu tố. Không mất tim.'),t(`Restart with 1 free ${P.bo3} selected. Not from inventory, lost if unused. Restart still costs 1 life.`,`Chơi lại với 1 ${P.bo3} miễn phí đã chọn sẵn. Không trừ kho, mất nếu không dùng. Chơi lại vẫn tốn 1 tim.`)],
+      [t('Result','Kết quả'),t('Level counts as done. No coins, no bonus. Counts toward element unlock.','Màn tính là đã qua. Không xu, không thưởng thêm. Vẫn tính vào thanh mở khóa yếu tố.'),t(`Restart with 1 free ${P.bo3} selected. Not from inventory, lost if unused.`,`Chơi lại với 1 ${P.bo3} miễn phí đã chọn sẵn. Không trừ kho, mất nếu không dùng.`)],
       [t('Daily limit','Giới hạn ngày'),'<code>skip_level_max_per_day</code> = 3','<code>retry_booster_max_per_day</code> = 3'],
       [t('Not allowed','Không áp dụng'),t('First 3 levels','3 màn đầu tiên'),t('First 3 levels','3 màn đầu tiên')],
       [t('Ad fails or closed','Quảng cáo lỗi hoặc bị đóng'),t('No skip, stay on lose screen, not counted','Không bỏ qua, ở lại màn hình thua, không tính lượt'),t('Normal restart, not counted','Chơi lại bình thường, không tính lượt')]
@@ -1707,6 +1666,12 @@ function view(l){
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
     day('2026-12-28',
+      ent(t('Heart system removed','Bỏ hệ thống tim'),ul([
+        t(`No lives: the player can lose and replay any number of times.`,`Không còn tim: người chơi thua và chơi lại bao nhiêu lần cũng được.`),
+        t(`Removed from 1.3, the glossary, the store and Skip Level / Retry with Booster.`,`Bỏ khỏi mục 1.3, bảng thuật ngữ, cửa hàng và Bỏ qua màn / Chơi lại kèm công cụ.`),
+        t(`IAP packs lose the Unlimited lives column (6.1, 6.3). The Refill lives popup is gone (6.2).`,`Các gói IAP bỏ cột Tim vô hạn (6.1, 6.3). Bỏ popup Nạp tim (6.2).`),
+        t(`Remote config: <code>lives_max</code>, <code>life_refill_minutes</code> and the <code>lives_refill_*</code> keys removed.`,`Cấu hình từ xa: bỏ <code>lives_max</code>, <code>life_refill_minutes</code> và các khóa <code>lives_refill_*</code>.`)
+      ]))+
       ent(t('Tickets, revive and rail slots','Ticket, hồi sinh và slot đường ray'),ul([
         t(`Tickets are gone. Tapping a blocked train has no penalty. Railway stuck is the only way to lose.`,`Bỏ cơ chế ticket. Chạm tàu bị chặn không bị phạt. Kẹt đường ray là cách thua duy nhất.`),
         t(`Revive (1.3) now runs ${P.bo3} for free when the railway is stuck.`,`Hồi sinh (1.3) giờ chạy ${P.bo3} miễn phí khi kẹt đường ray.`),
