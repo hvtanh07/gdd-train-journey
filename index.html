@@ -1293,7 +1293,7 @@ function view(l){
       t(`Each one leaves the rail together with passengers of its color, as many as its counter.`,`Mỗi tàu rời đường ray cùng với số hành khách cùng màu bằng bộ đếm của nó.`),
       t(`Their rail slots free up at once.`,`Slot của các tàu đó trống ngay.`),
       t(`Was called Highlight.`,`Trước đây tên là Highlight.`)
-    ]),unlockB(7),demo('railClear'));
+    ]),unlockB(8),demo('railClear'));
 
   /* ===== 2. FTUE & tutorial ===== */
   B['ftue--tutorial']=`<p class="sec-intro">${t(
@@ -1353,14 +1353,14 @@ function view(l){
     [
       [N.bo1,popup('Remove a random train.','Lấy ra một tàu ngẫu nhiên.'),lvl(3),lvl(3)],
       [N.bo2,tbd,lvl(5),lvl(3)],
-      [N.bo3,tbd,lvl(7),lvl(3)]
+      [N.bo3,tbd,lvl(8),lvl(3)]
     ]);
 
   /* PER GAME: every element and booster with its unlock level, sorted by level */
   const stops=[
     [1,t('First tutorial','Hướng dẫn đầu tiên'),'ftue','ftue-steps','FTUE'],
-    [3,P.bo1,'boost','booster-mechanics'],[5,P.bo2,'boost','booster-mechanics'],[7,P.bo3,'boost','booster-mechanics'],
-    [7,P.el1,'elem','elements-mechanics'],[17,P.el2,'elem','elements-mechanics'],[22,P.el3,'elem','elements-mechanics']
+    [3,P.bo1,'boost','booster-mechanics'],[5,P.bo2,'boost','booster-mechanics'],
+    [7,P.el1,'elem','elements-mechanics'],[8,P.bo3,'boost','booster-mechanics'],[17,P.el2,'elem','elements-mechanics'],[22,P.el3,'elem','elements-mechanics']
   ];
   B['ftue--tutorial:after']=`<div class="glance">
     <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
@@ -1665,6 +1665,12 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day('2026-12-29',
+      ent(t('Booster unlock order','Thứ tự mở booster'),ul([
+        t(`${P.bo3} now unlocks at level 8 (was 7). ${P.bo1} stays at 3 and ${P.bo2} at 5.`,`${P.bo3} giờ mở ở màn 8 (trước là 7). ${P.bo1} giữ màn 3, ${P.bo2} giữ màn 5.`),
+        t(`Updated ${P.bo3} in 1.5, the booster tutorial, the unlock order and the HUD booster bar.`,`Cập nhật ${P.bo3} ở mục 1.5, hướng dẫn booster, thứ tự mở khóa và thanh booster trên HUD.`),
+        t(`Level 7 now only has the ${P.el1} tutorial, so the open question on the popup order is closed.`,`Màn 7 giờ chỉ có hướng dẫn ${P.el1}, nên câu hỏi về thứ tự popup đã đóng.`)
+      ])))+
     day('2026-12-28',
       ent(t('Heart system removed','Bỏ hệ thống tim'),ul([
         t(`No lives: the player can lose and replay any number of times.`,`Không còn tim: người chơi thua và chơi lại bao nhiêu lần cũng được.`),
@@ -1783,7 +1789,7 @@ function view(l){
     ['B',t('Board','Bàn chơi'),t('Interlocked trains. Each head points the way its train exits.','Các tàu đan vào nhau. Đầu tàu chỉ hướng tàu đi ra.')],
     ['C',t('Free train','Tàu tự do'),t('Nothing blocks the path from its head to the edge. Tap it and it leaves.','Đường từ đầu tàu tới mép bàn chơi không bị chặn. Chạm vào là tàu đi ra.')],
     ['D',t('Blocked train','Tàu bị chặn'),t('Another train’s body crosses its path. Tapping it does nothing, with no penalty.','Thân tàu khác cắt ngang đường ra. Chạm vào không có tác dụng, không bị phạt.')],
-    ['E',t('Booster bar','Thanh booster'),t('Remove, Shuffle and Erase, unlocked at levels 3, 5 and 7.','Remove, Shuffle và Erase, mở ở màn 3, 5 và 7.')]
+    ['E',t('Booster bar','Thanh booster'),t('Remove, Shuffle and Erase, unlocked at levels 3, 5 and 8.','Remove, Shuffle và Erase, mở ở màn 3, 5 và 8.')]
   ];
   const hero=`<div class="hero" id="top" data-sec="top" data-spy="top">
     <div>
